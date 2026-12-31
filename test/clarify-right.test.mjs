@@ -46,8 +46,9 @@ test('core policy keeps the three gates, budget, reference prompt and escape hat
     '适用范围与优先级',
     '冲突时以优先级更高的一方为准',
     '或这是需求已明确的小脚本',
-    '明确动作、范围和边界的局部修改',
+    '已经给出明确动作的局部修改',
     '标题位置、配色、字体',
+    '选项固定用这个结构',
   ]) {
     assert.ok(CORE.includes(needle), `core policy should mention: ${needle}`);
   }
@@ -61,6 +62,8 @@ test('each host add-on names its structured question tool or fallback', () => {
   assert.ok(dsh.startsWith(CORE.trim()));
   assert.match(dsh, /ask_user_question/);
   assert.match(dsh, /更多（我来补充）/);
+  assert.match(dsh, /最后一项永远是/);
+  assert.match(dsh, /禁止调用/);
   assert.match(codex, /request_user_input/);
   assert.match(codex, /\(Recommended\)/);
   assert.match(codex, /纯文本选择卡片/);
