@@ -74,7 +74,7 @@
 | --- | --- | --- | --- | --- |
 | **DSH**（DeepSeek Harness） | 标准 Host 插件 bundle，注册 `systemPrompt.section` | 常驻系统提示 | 原生 `ask_user_question` 工具，选项可点击 | ✅ 本机 DSH Desktop **0.3.0-rc.5** 实测安装（`application: applied`），策略段落已作为系统提示注入 |
 | **Codex** | 托管块写入 `$CODEX_HOME/AGENTS.md` + `skills/clarify-right/SKILL.md` | 常驻指令 + 可发现的 Skill | `request_user_input` 可用时（通常需 Plan 模式）原生点选；否则编号文本卡片 | ⚠️ 路径与格式依据官方文档；本机未安装 Codex，未实测 |
-| **WorkBuddy** | 用户级 Skill `~/.workbuddy/skills/clarify-right/SKILL.md` | 技能路由自动触发 | 若当前版本提供"向用户提问"类卡片则优先生效；否则编号文本卡片 | ✅ 本机 WorkBuddy **5.1.3** 实测：写入 Skill 后出现在「专家·技能·连接器 → 技能 → 已安装 → 用户自定义」且开关已启用；❌ 但一次真实任务实测（DeepSeek-V4.1-Flash，提示"帮我做一个小游戏：玩家控制角色左右移动，躲开从上面掉下来的障碍物，碰到就结束"）模型**没有提问**，直接开始构建 `index.html`（第 6 分钟手动取消）——仅靠 Skill 自动路由不生效，需显式调用或改走常驻规则/记忆 |
+| **WorkBuddy** | 用户级 Skill `~/.workbuddy/skills/clarify-right/SKILL.md` | 需显式调用（自动路由实测未触发） | WorkBuddy 原生提问卡片：可点选项 + 「其他补充…」自由输入 | ✅ 本机 WorkBuddy **5.1.3** 实测：Skill 出现在「已安装 → 用户自定义」且已启用；显式在输入框打 `/` 选 `clarify-right` 后（Kimi-K3.2-Flash，同一小游戏提示）弹出原生卡片并只问 2 题（画面风格、设备平台），推荐项第一、带「其他补充…」。❌ 未显式调用时自动路由没触发（DeepSeek-V4.1-Flash 直接开始写 `index.html`，第 6 分钟手动取消） |
 
 > 一句话：**所有宿主共用同一份策略正文** `core/POLICY.md`，差异只在注入位置和提问工具名，由 `scripts/install.mjs` 自动拼装。
 
@@ -125,8 +125,8 @@ node scripts/install.mjs workbuddy
 ```
 
 - 写入 `~/.workbuddy/skills/clarify-right/SKILL.md`（`name`、`description`、`agent_created` 及完整策略）。
-- 重启 WorkBuddy 或刷新技能列表，在「技能」里确认已安装。之后开始新项目、新功能、设计或内容交付类任务时，技能路由应自动触发。若你的版本从别的目录读取用户技能，用 `--skills-dir <目录>` 指定技能根目录。
-- WorkBuddy 的 skill 是**按任务自动路由触发**而非每轮强注；如果发现它不常触发，可把同一份正文贴进 WorkBuddy 的全局记忆/自定义规则里（若你的版本支持），让它更常驻。
+- 重启 WorkBuddy 或刷新技能列表，在「技能」里确认已安装。若你的版本从别的目录读取用户技能，用 `--skills-dir <目录>` 指定技能根目录。
+- **实测（5.1.3）自动路由不可靠**：直接发任务时没有触发（DeepSeek-V4.1-Flash 直接开始写 `index.html`）。目前请**显式调用**：在输入框打 `/`，选中 `clarify-right` 再写任务；本机用 Kimi-K3.2-Flash 实测会弹出 WorkBuddy 原生提问卡片（可点选项、推荐项第一、带「其他补充…」自由输入，一轮 2 题）。想要彻底免手动，需要把精简策略放进 WorkBuddy 常驻记忆/规则，尚未验证。
 
 ### 一次装三家
 
@@ -236,7 +236,7 @@ clarify-right/
 - 只有宿主本身提供结构化提问 UI 时才能真"勾选"。DSH 有原生 `ask_user_question`；Codex 的 `request_user_input` 是否可用取决于版本与模式（常见于 Plan 模式）；WorkBuddy 视版本而定；都没有时退回编号文本卡片。
 - 「更多（我来补充）」能否点完直接打字取决于宿主提问界面是否带自由输入；若没有，模型会提示用户直接在对话里补充一句，仍只需一句话。
 - WorkBuddy skill 为自动路由触发，不保证每次都选中；必要时改用全局记忆/规则常驻（见上）。
-- 本仓库的自动化测试在 Windows（Node 24）通过；CI 模板（`ci/github-actions.yml`）配置了 Ubuntu/Windows × Node 20/22/24，复制到 `.github/workflows/ci.yml` 即启用（提交时令牌或账号需要 `workflow` 权限）。Codex 未安装，仅做静态/单元验证；WorkBuddy 5.1.3 已验证 Skill 安装、列表显示与启用开关，但一次真实任务实测中它并未自动触发：模型没有提问，直接开始写 `index.html` 游戏（已手动取消）。因此在 WorkBuddy 上仅靠 Skill 路由还不能算解决问题；需要显式调用技能（如输入 `/clarify-right` 或 `@` 引用），或改成常驻规则/记忆注入，后者尚未验证。
+- 本仓库的自动化测试在 Windows（Node 24）通过；CI 模板（`ci/github-actions.yml`）配置了 Ubuntu/Windows × Node 20/22/24，复制到 `.github/workflows/ci.yml` 即启用（提交时令牌或账号需要 `workflow` 权限）。Codex 未安装，仅做静态/单元验证。WorkBuddy 5.1.3 已验证 Skill 安装/列表/启用；显式 `/` 调用时能弹出原生可点选项并遵守一轮 2 题，但**不显式调用时自动路由不触发**，所以目前 WorkBuddy 端要靠手动选技能，或改成尚未验证的常驻记忆/规则方案。
 
 ## English
 
