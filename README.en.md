@@ -179,12 +179,12 @@ Expected: before coding, at most one round (1–2 questions, possibly "any refer
 - **Arms**: `baseline` (ordinary agent instructions) vs `policy` (the full DSH ClarifyRight policy). Both use the same model and the same `ask_user_question` tool schema, and the model only makes its first move.
 - **Metrics**: `ambAsk` (asked on ambiguous tasks), `clearNoAsk` (stayed quiet on clear tasks), `forkHit` (first question hit the intended high-impact fork), `budgetOK` (stayed within the question cap), `formatOK` (recommended option first + escape hatches present), `avgQs`.
 - **Run it**: `EVAL_API_KEY=... node eval/run.mjs --base-url https://api.deepseek.com/v1 --model deepseek-chat --trials 3`. `node eval/run.mjs --dry-run` makes no request and just prints task count, policy size and environment state. Results go to `eval/results/` (git-ignored).
-- **Status**: the author's environment has no eval API key, so **there are no published scores yet**; the metrics are heuristic (keywords + text detection), not verdicts. Use multiple models and trials plus manual review. See [eval/README.md](eval/README.md) (Chinese).
+- **First results (2027-01-01, `deepseek-chat`, 3 trials × 42 attempts per arm)**: see [eval/RESULTS.md](eval/RESULTS.md) (Chinese). Summary: staying quiet on clear tasks went from 14–19% (baseline) to **71.4%** (policy); budget compliance from 17–19% to **85.7%**; average questions per task from 2.0 to **1.14**; first-question fork hit rate from 85.7% to **100%**; option-format compliance 33.3% → **51.9%** after tightening the rules. Two of seven clear tasks are still over-asked (typo replacement, ffmpeg title styling) — this is not a perfect result. Metrics are heuristic, cover one model and only the first move. See the eval docs for caveats.
 
 ## Context cost
 
-- **DSH**: every request carries `core/POLICY.md` + `core/hosts/dsh.md`, currently about **8.3KB UTF-8** (~3,100 characters, roughly 1.5k–2.5k tokens depending on tokenizer).
-- **Codex**: the managed block in `AGENTS.md` is the same ~8.3KB always-on, plus a one-line Skill description (the `SKILL.md` body loads only when the skill triggers).
+- **DSH**: every request carries `core/POLICY.md` + `core/hosts/dsh.md`, currently about **8.8KB UTF-8** (~3,300 characters, roughly 1.5k–2.5k tokens depending on tokenizer).
+- **Codex**: the managed block in `AGENTS.md` is the same ~8.8KB always-on, plus a one-line Skill description (the `SKILL.md` body loads only when the skill triggers).
 - **WorkBuddy**: the skill loads only when task routing selects it; the always-on cost is just one description line.
 - We keep it always-on for DSH and Codex because the cost of silently missing a high-impact question outweighs carrying this text; if you care more about tokens, delete the examples in section 8 or shorten the wording (keep the Three Gates, budget and exit rules), or temporarily disable the DSH plugin when not needed.
 
@@ -212,7 +212,8 @@ clarify-right/
 │  ├─ tasks.mjs            # 14 eval tasks (7 ambiguous / 7 clear)
 │  ├─ harness.mjs          # prompts, tool schema, scoring and aggregation
 │  ├─ run.mjs              # CLI for OpenAI-compatible endpoints (supports --dry-run)
-│  └─ README.md            # metric definitions, usage, interpretation caveats
+│  ├─ README.md            # metric definitions, usage, interpretation caveats
+│  └─ RESULTS.md           # first live eval results and caveats (deepseek-chat)
 ├─ ci/github-actions.yml   # CI template: copy to .github/workflows/ci.yml to enable
 ├─ package.json
 ├─ LICENSE                 # MIT
@@ -230,7 +231,7 @@ Why a plugin for DSH but a skill/instructions for the other two? DSH has a forma
 
 ## Known limitations
 
-- This is a **behavioral constraint (prompt policy)**, not a program-level interceptor; the agent may still occasionally skip a question, over-ask or phrase one poorly. It reduces structural misalignment, not guarantees perfection on every turn. The behavioral benefit has not been quantified yet: the eval tooling and task set are ready, but no live-model results have been published.
+- This is a **behavioral constraint (prompt policy)**, not a program-level interceptor; the agent may still occasionally skip a question, over-ask or phrase one poorly. It reduces structural misalignment, not guarantees perfection on every turn. The behavioral benefit now has a first quantification (see [eval/RESULTS.md](eval/RESULTS.md)), but it covers only one model's first move with heuristic metrics and does not prove final deliverable quality.
 - Real clickable "ticking" requires the host itself to provide a structured question UI. DSH has native `ask_user_question`; Codex's `request_user_input` availability depends on version and mode (typically Plan mode); WorkBuddy depends on its version; without any of these, it falls back to numbered text cards.
 - Whether you can type immediately after choosing "More (I'll describe it)" depends on whether the host question UI offers free-form input; if not, the model asks you to add one sentence directly in the chat — still just one sentence.
 - WorkBuddy skills are auto-routed and may not be selected every time; use global memory/rules instead if needed (see above).

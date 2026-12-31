@@ -46,6 +46,8 @@ test('core policy keeps the three gates, budget, reference prompt and escape hat
     '适用范围与优先级',
     '冲突时以优先级更高的一方为准',
     '或这是需求已明确的小脚本',
+    '明确动作、范围和边界的局部修改',
+    '标题位置、配色、字体',
   ]) {
     assert.ok(CORE.includes(needle), `core policy should mention: ${needle}`);
   }

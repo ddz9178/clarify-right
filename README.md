@@ -181,12 +181,12 @@ node --test
 - **对照**：`baseline`（普通智能体指令）vs `policy`（注入 DSH 版完整恰问策略）；两个 arm 使用同一个模型、同一个 `ask_user_question` 工具 schema，只让模型做第一步动作。
 - **指标**：`ambAsk`（该问时问到的比例）、`clearNoAsk`（不该问时不问的比例）、`forkHit`（首个问题是否命中预设高影响分叉）、`budgetOK`（是否守题数预算）、`formatOK`（推荐项第一 + 退路齐备）、`avgQs`。
 - **跑法**：`EVAL_API_KEY=... node eval/run.mjs --base-url https://api.deepseek.com/v1 --model deepseek-chat --trials 3`；`node eval/run.mjs --dry-run` 不发请求，只打印任务数、策略字节数和环境状态。结果写到 `eval/results/`（已 gitignore）。
-- **现状**：作者环境没有可用的评测 API Key，**目前还没有公开跑分结果**；指标是启发式（关键词 + 文本识别），不是最终结论，建议多模型、多 trial 并人工抽查。详见 [eval/README.md](eval/README.md)。
+- **已有首轮结果（2027-01-01，`deepseek-chat`，3 trials × 每组 42 次）**：见 [eval/RESULTS.md](eval/RESULTS.md)。摘要：不该问时不问 baseline 14–19% → policy **71.4%**；守预算 17–19% → **85.7%**；平均首轮提问数 2.0 → **1.14**；首问命中高影响分叉 85.7% → **100%**；选项格式合规 33.3% → **51.9%**（补强规则后）。仍有 2/7 明确任务会被多问（改错别字、ffmpeg 标题样式）——这不是完美结果。指标是启发式的、单一模型、只测第一步动作；详见评测说明与局限。
 
 ## 上下文成本
 
-- **DSH**：每轮请求都带 `core/POLICY.md` + `core/hosts/dsh.md`，当前约 **8.3KB UTF-8**（约 3,100 字符，粗估 1.5k–2.5k tokens，取决于 tokenizer）。
-- **Codex**：`AGENTS.md` 里的托管块同为约 8.3KB 常驻，外加 Skill 发现时的一行描述（`SKILL.md` 正文只在触发后加载）。
+- **DSH**：每轮请求都带 `core/POLICY.md` + `core/hosts/dsh.md`，当前约 **8.8KB UTF-8**（约 3,300 字符，粗估 1.5k–2.5k tokens，取决于 tokenizer）。
+- **Codex**：`AGENTS.md` 里的托管块同为约 8.8KB 常驻，外加 Skill 发现时的一行描述（`SKILL.md` 正文只在触发后加载）。
 - **WorkBuddy**：Skill 仅在任务路由选中时加载，常驻成本只有一行描述。
 - 选择在 DSH / Codex 常驻，是因为"该问时没问、一路做偏"的代价远大于多带这段文字；如果更在意 token，可以删掉第 8 节正反例或压缩措辞（保留三条门槛、预算、退出即可），也可以只在需要时临时禁用 DSH 插件。
 
@@ -214,7 +214,8 @@ clarify-right/
 │  ├─ tasks.mjs            # 14 个评测任务（7 歧义 / 7 明确）
 │  ├─ harness.mjs          # 提示、工具 schema、计分与汇总
 │  ├─ run.mjs              # OpenAI 兼容端点的 CLI（支持 --dry-run）
-│  └─ README.md            # 指标定义、跑法、解读注意事项
+│  ├─ README.md            # 指标定义、跑法、解读注意事项
+│  └─ RESULTS.md           # 首轮真实评测结果与局限（deepseek-chat）
 ├─ ci/github-actions.yml   # CI 模板：复制到 .github/workflows/ci.yml 即启用
 ├─ package.json
 ├─ LICENSE                 # MIT
@@ -232,7 +233,7 @@ clarify-right/
 
 ## 已知限制
 
-- 这是**行为约束（提示词策略）**，不是程序级拦截；智能体偶尔仍可能漏问、多问或措辞不好。它减少的是结构性走偏，不保证每轮完美。行为收益尚未量化：eval 工具和任务集已就绪，但还没有用真实模型跑出的公开数据。
+- 这是**行为约束（提示词策略）**，不是程序级拦截；智能体偶尔仍可能漏问、多问或措辞不好。它减少的是结构性走偏，不保证每轮完美。行为收益已有首轮量化（见 [eval/RESULTS.md](eval/RESULTS.md)），但只覆盖单一模型的第一步动作与启发式指标，不等于最终交付质量已被证明。
 - 只有宿主本身提供结构化提问 UI 时才能真"勾选"。DSH 有原生 `ask_user_question`；Codex 的 `request_user_input` 是否可用取决于版本与模式（常见于 Plan 模式）；WorkBuddy 视版本而定；都没有时退回编号文本卡片。
 - 「更多（我来补充）」能否点完直接打字取决于宿主提问界面是否带自由输入；若没有，模型会提示用户直接在对话里补充一句，仍只需一句话。
 - WorkBuddy skill 为自动路由触发，不保证每次都选中；必要时改用全局记忆/规则常驻（见上）。

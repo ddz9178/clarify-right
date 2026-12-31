@@ -51,6 +51,6 @@ node eval/run.mjs --base-url "https://api.deepseek.com/v1" --model "deepseek-cha
 ## 读到结果时注意
 
 - 样本只有 14 个任务，单次运行只能作为信号，不是统计结论；建议 `--trials 3` 起，并在 2–3 个不同模型上复跑，同时报告 `baseline` 与 `policy` 的差值。
-- README 不随仓库发布跑分数字：作者环境没有可用的评测 API Key，目前**还没有公开的行为评测结果**。如果你跑了，欢迎把脱敏 JSON 放进 issue 或 PR。
+- 首轮跑分已记录在 [RESULTS.md](./RESULTS.md)（`deepseek-chat`，每个 arm 42 次尝试）。它只是单一模型、启发式指标、第一步动作层面的信号；如果你在其他模型上跑了，欢迎把脱敏 JSON 或摘要放进 issue 或 PR。
 - 任务集和关键词都在 `tasks.mjs`，可以按你的真实业务改；改任务比改 policy 更能影响结论的适用范围。
 - 这是对"首轮该不该问"的评测，不是对最终交付质量的评测；最终成品是否更符合预期，还需要真实任务上的盲评或用户反馈。
