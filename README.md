@@ -1,5 +1,7 @@
 # 恰问 ClarifyRight
 
+中文 | [English](README.en.md)
+
 > 让智能体在该问的时候，问得刚刚好。
 
 一个跨智能体的**澄清策略插件**：给 DSH、Codex、WorkBuddy 注入同一套行为准则——只在真正影响交付结果的分叉点，用最少、最通俗的**选项问题**和用户对齐；其余时间自己判断、直接干活。目标只有一个：别让智能体一路做完，才发现不是用户想要的。
@@ -191,7 +193,8 @@ clarify-right/
 ├─ ci/github-actions.yml   # CI 模板：复制到 .github/workflows/ci.yml 即启用
 ├─ package.json
 ├─ LICENSE                 # MIT
-└─ README.md
+├─ README.md               # 中文文档
+└─ README.en.md            # English docs
 ```
 
 ## 自定义
@@ -210,9 +213,9 @@ clarify-right/
 - WorkBuddy skill 为自动路由触发，不保证每次都选中；必要时改用全局记忆/规则常驻（见上）。
 - 本仓库的自动化测试在 Windows（Node 24）通过；CI 模板（`ci/github-actions.yml`）配置了 Ubuntu/Windows × Node 20/22/24，复制到 `.github/workflows/ci.yml` 即启用（提交时令牌或账号需要 `workflow` 权限）。Codex 与 WorkBuddy 适配只做了静态/单元验证，未在真实客户端上跑过。
 
-## English summary
+## English
 
-**ClarifyRight** is a cross-agent clarification policy: the agent asks only a few plain-language multiple-choice questions, and only at decision forks that can change what the user actually receives. It asks for a reference product at project start, puts the recommended option first, always leaves a "you decide" and a free-form escape hatch, and caps itself at 1–2 rounds (≤ 4 questions) per task. One shared policy (`core/POLICY.md`) is installed as a DSH Host plugin (always-on system prompt, native clickable `ask_user_question`), as a managed `AGENTS.md` block + Agent Skill for Codex, and as a user-level Skill for WorkBuddy.
+Full English documentation: [README.en.md](README.en.md).
 
 ## License
 
