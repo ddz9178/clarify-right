@@ -23,6 +23,8 @@ A cross-agent **clarification policy plugin**: it injects one shared set of beha
 
 **When in doubt, don't ask. Less is more.**
 
+**Priority:** this policy only decides *when and how to ask*. It does not override the host's system and safety rules, the user's explicit current instructions, existing project `AGENTS.md` files or conventions, or references and answers the user already gave; if they conflict, the higher-priority source wins.
+
 ### Do-not-ask list
 
 - Anything the user already specified, or that can be read directly from code, docs or the reference project
@@ -42,7 +44,7 @@ A cross-agent **clarification policy plugin**: it injects one shared set of beha
 
 **When to ask:**
 
-- **Kickoff** (new project, new feature, major redesign, new deliverable): after a quick look at existing context and before implementing, ask one round. If goal/scope has substantive ambiguity, settle it with outcome-based options; for new projects or design/content-heavy work, ask whether there is a **reference product, similar site, work or project** (skip if the user already gave one).
+- **Kickoff** (new project, new feature, major redesign, new deliverable): after a quick look at existing context and before implementing, ask one round. If goal/scope has substantive ambiguity, settle it with outcome-based options; **only** when the task is clearly design/style/content-oriented (games, videos, posters, site look, copy style…) or the user gave almost no constraints and a reference would materially shape the result, ask whether there is a **reference product, similar site, work or project**. Skip the reference question if the user already gave one, or for small scripts/tools/patches with clear requirements.
 - **Midway**: only when new information appears that could not have been foreseen at kickoff, opens a fork that changes what the user gets, and is expensive to fix after delivery. Ask right there, usually a single question. Internal implementation obstacles don't count.
 - **Otherwise**: proceed with a safe default and summarize your assumptions at the end.
 
@@ -169,6 +171,23 @@ Expected: before coding, at most one round (1–2 questions, possibly "any refer
 
 > This is a behavior policy, not a hard interceptor: it makes "asking when it matters, asking few, asking clearly" much more likely, but adherence varies across models/modes; edit `core/POLICY.md` to tune strength and budget.
 
+## Behavior eval
+
+`node --test` checks the installer and policy composition; it cannot answer whether the agent really asks more often when it should and stays quiet when it shouldn't. The repository ships a minimal reproducible behavior eval:
+
+- **Task set**: `eval/tasks.mjs` — 14 Chinese tasks: 7 deliberately ambiguous (should ask) and 7 with clear requirements (should not ask), across coding, game development, video, design and writing.
+- **Arms**: `baseline` (ordinary agent instructions) vs `policy` (the full DSH ClarifyRight policy). Both use the same model and the same `ask_user_question` tool schema, and the model only makes its first move.
+- **Metrics**: `ambAsk` (asked on ambiguous tasks), `clearNoAsk` (stayed quiet on clear tasks), `forkHit` (first question hit the intended high-impact fork), `budgetOK` (stayed within the question cap), `formatOK` (recommended option first + escape hatches present), `avgQs`.
+- **Run it**: `EVAL_API_KEY=... node eval/run.mjs --base-url https://api.deepseek.com/v1 --model deepseek-chat --trials 3`. `node eval/run.mjs --dry-run` makes no request and just prints task count, policy size and environment state. Results go to `eval/results/` (git-ignored).
+- **Status**: the author's environment has no eval API key, so **there are no published scores yet**; the metrics are heuristic (keywords + text detection), not verdicts. Use multiple models and trials plus manual review. See [eval/README.md](eval/README.md) (Chinese).
+
+## Context cost
+
+- **DSH**: every request carries `core/POLICY.md` + `core/hosts/dsh.md`, currently about **8.3KB UTF-8** (~3,100 characters, roughly 1.5k–2.5k tokens depending on tokenizer).
+- **Codex**: the managed block in `AGENTS.md` is the same ~8.3KB always-on, plus a one-line Skill description (the `SKILL.md` body loads only when the skill triggers).
+- **WorkBuddy**: the skill loads only when task routing selects it; the always-on cost is just one description line.
+- We keep it always-on for DSH and Codex because the cost of silently missing a high-impact question outweighs carrying this text; if you care more about tokens, delete the examples in section 8 or shorten the wording (keep the Three Gates, budget and exit rules), or temporarily disable the DSH plugin when not needed.
+
 ## Repository layout
 
 ```text
@@ -188,6 +207,12 @@ clarify-right/
 │  └─ README.md
 ├─ scripts/install.mjs     # Compose policy + install/uninstall per host (zero dependencies)
 ├─ test/clarify-right.test.mjs
+├─ test/eval.test.mjs      # Offline tests for eval scoring/aggregation (no network)
+├─ eval/
+│  ├─ tasks.mjs            # 14 eval tasks (7 ambiguous / 7 clear)
+│  ├─ harness.mjs          # prompts, tool schema, scoring and aggregation
+│  ├─ run.mjs              # CLI for OpenAI-compatible endpoints (supports --dry-run)
+│  └─ README.md            # metric definitions, usage, interpretation caveats
 ├─ ci/github-actions.yml   # CI template: copy to .github/workflows/ci.yml to enable
 ├─ package.json
 ├─ LICENSE                 # MIT
@@ -205,7 +230,7 @@ Why a plugin for DSH but a skill/instructions for the other two? DSH has a forma
 
 ## Known limitations
 
-- This is a **behavioral constraint (prompt policy)**, not a program-level interceptor; the agent may still occasionally skip a question, over-ask or phrase one poorly. It reduces structural misalignment, not guarantees perfection on every turn.
+- This is a **behavioral constraint (prompt policy)**, not a program-level interceptor; the agent may still occasionally skip a question, over-ask or phrase one poorly. It reduces structural misalignment, not guarantees perfection on every turn. The behavioral benefit has not been quantified yet: the eval tooling and task set are ready, but no live-model results have been published.
 - Real clickable "ticking" requires the host itself to provide a structured question UI. DSH has native `ask_user_question`; Codex's `request_user_input` availability depends on version and mode (typically Plan mode); WorkBuddy depends on its version; without any of these, it falls back to numbered text cards.
 - Whether you can type immediately after choosing "More (I'll describe it)" depends on whether the host question UI offers free-form input; if not, the model asks you to add one sentence directly in the chat — still just one sentence.
 - WorkBuddy skills are auto-routed and may not be selected every time; use global memory/rules instead if needed (see above).
