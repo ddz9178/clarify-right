@@ -155,13 +155,14 @@ test('DSH build produces a self-contained bundle that registers the prompt secti
   assert.match(zh.meta.title, /恰问/);
   assert.match(zh.meta.description, /ask_user_question/);
 
-  const iconPath = path.join(dir, 'icon.svg');
+  const iconPath = path.join(dir, 'icon.png');
   assert.ok(existsSync(iconPath));
   assert.ok(statSync(iconPath).size < 256 * 1024);
-  const icon = readFileSync(iconPath, 'utf8');
-  assert.ok(icon.trim().startsWith('<svg'));
-  assert.ok(icon.includes('viewBox="0 0 36 36"'));
-  assert.ok(!/<script|<style|<text|<foreignObject/i.test(icon));
+  const icon = readFileSync(iconPath);
+  assert.deepEqual([...icon.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.equal(icon.readUInt32BE(16), 128, 'icon width');
+  assert.equal(icon.readUInt32BE(20), 128, 'icon height');
+  assert.equal(manifest.exports['./icon'], './icon.png');
 
   const patch = readFileSync(path.join(dir, 'cordis.patch.yml'), 'utf8');
   assert.match(patch, /name: '@local\/clarify-right-dsh'/);

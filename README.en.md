@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="ClarifyRight logo" width="360">
+</p>
+
 # ClarifyRight
 
 [中文](README.md) | English
@@ -203,8 +207,9 @@ clarify-right/
 │  ├─ package.json
 │  ├─ cordis.patch.yml
 │  ├─ locale/{zh,en}.json
-│  ├─ icon.svg
+│  ├─ icon.png
 │  └─ README.md
+├─ assets/                 # brand assets: logo.png (transparent), icon.png, original
 ├─ scripts/install.mjs     # Compose policy + install/uninstall per host (zero dependencies)
 ├─ test/clarify-right.test.mjs
 ├─ test/eval.test.mjs      # Offline tests for eval scoring/aggregation (no network)

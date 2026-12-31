@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="ClarifyRight 恰问 logo" width="360">
+</p>
+
 # 恰问 ClarifyRight
 
 中文 | [English](README.en.md)
@@ -205,8 +209,9 @@ clarify-right/
 │  ├─ package.json
 │  ├─ cordis.patch.yml
 │  ├─ locale/{zh,en}.json
-│  ├─ icon.svg
+│  ├─ icon.png
 │  └─ README.md
+├─ assets/                 # 品牌素材：logo.png（透明底）、icon.png、原图
 ├─ scripts/install.mjs     # 拼装策略 + 写入/卸载各宿主（零依赖）
 ├─ test/clarify-right.test.mjs
 ├─ test/eval.test.mjs      # eval 计分/汇总的离线单测（不发网络请求）
