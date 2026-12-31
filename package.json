@@ -1,0 +1,17 @@
+{
+  "name": "clarify-right",
+  "version": "0.1.0",
+  "private": true,
+  "description": "恰问 ClarifyRight — 让智能体只在高影响的分叉点用最少、通俗的选项问题对齐预期。支持 DSH / Codex / WorkBuddy。",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "dsh": "node scripts/install.mjs dsh",
+    "codex": "node scripts/install.mjs codex",
+    "workbuddy": "node scripts/install.mjs workbuddy"
+  }
+}

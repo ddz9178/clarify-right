@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ClarifyRight",
+    "description": "Adds an always-on clarification policy. The agent asks only a few plain-language multiple-choice questions, and only when a decision could change the delivered result. Project-start prompts include asking for a reference product. Clickable choices use DSH's native ask_user_question tool."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@local/clarify-right-dsh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "恰问 ClarifyRight：只在影响交付结果的分叉点，用最少、通俗的选项问题向用户对齐预期的常驻 DSH 提示策略。",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "policy.md",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

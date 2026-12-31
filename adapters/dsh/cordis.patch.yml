@@ -1,0 +1,4 @@
+- insert:
+    - id: clarify-right
+      name: '@local/clarify-right-dsh'
+      config: {}
